@@ -28,8 +28,10 @@ class SchedulerService:
         """
         Schedule feedback messages for a purchase at M, N, K day intervals.
         
-        This method creates MessageLog entries for future message sending.
-        The actual sending is handled by the Celery worker.
+        Note: This method doesn't create MessageLog entries immediately.
+        Messages will be sent automatically by the Celery worker when the
+        scheduled time arrives. MessageLog entries are created only when
+        messages are actually sent.
         
         Args:
             db: Database session
@@ -40,19 +42,9 @@ class SchedulerService:
             logger.warning(f"Purchase {purchase_id} not found")
             return
         
-        # Create message logs for each interval
-        for interval_days in self.intervals:
-            message_log = MessageLog(
-                user_id=purchase.user_id,
-                purchase_id=purchase.id,
-                message_type=MessageType.RATING_REQUEST,
-                interval_days=interval_days,
-                answered=False
-            )
-            db.add(message_log)
-        
-        db.commit()
-        logger.info(f"Scheduled feedback messages for purchase {purchase_id}")
+        # Messages will be sent automatically by Celery Beat scheduler
+        # No need to create MessageLog entries here - they're created when sent
+        logger.info(f"Scheduled feedback messages for purchase {purchase_id} at intervals {self.intervals} days")
     
     async def send_due_messages(self, db: Session):
         """
