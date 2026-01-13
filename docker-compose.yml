@@ -54,7 +54,7 @@ services:
   bot:
     build: .
     container_name: feedback_bot_telegram
-    command: python -m bot.bot
+    command: python -m bot
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/feedback_bot
       REDIS_URL: redis://redis:6379/0
